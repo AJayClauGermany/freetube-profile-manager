@@ -16,6 +16,8 @@ console_error_panic_hook = "0.1.7"
 serde.workspace = true
 # Its default, JSON, gives JavaScript the same values as Tauri does.
 tsify = "0.5.8"
+# For `app-core`, which needs random numbers from the browser.
+uuid = { version = "1.30.0", features = ["js"] }
 wasm-bindgen = "0.2.130"
 wasm-tracing = "2.1.0"
 
@@ -24,6 +26,10 @@ wasm-tracing = "2.1.0"
 anyhow = "1.0.105"
 tempfile = "3.24.0"
 wasm-bindgen-cli-support = "0.2.130"
+
+[package.metadata.cargo-shear]
+# Only named to enable its feature.
+ignored = ["uuid"]
 
 [lints]
 workspace = true

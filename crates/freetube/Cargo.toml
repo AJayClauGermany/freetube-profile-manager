@@ -1,0 +1,22 @@
+[package]
+name = "app-freetube"
+description = "Finds FreeTube's file with profiles, reads it, and adds to it while FreeTube is closed."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dirs = "7.0.0"
+serde.workspace = true
+specta.workspace = true
+sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[lints]
+workspace = true

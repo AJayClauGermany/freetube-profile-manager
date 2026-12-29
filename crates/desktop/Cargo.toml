@@ -18,6 +18,7 @@ inspect = ["dep:tauri-plugin-mcp-bridge"]
 
 [dependencies]
 app-core = { workspace = true, features = ["specta"] }
+app-freetube = { path = "../freetube" }
 app-storage = { path = "../storage" }
 serde.workspace = true
 specta.workspace = true

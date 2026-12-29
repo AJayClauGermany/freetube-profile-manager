@@ -6,9 +6,7 @@ test("works offline after the first visit", async ({ context, page }) => {
   await context.setOffline(true);
 
   await page.goto("/?from=offline");
-  await page.getByLabel("Name").fill("Ada");
-  await page.getByRole("button", { name: "Greet" }).click();
-  await expect(page.getByRole("status")).toHaveText("Hello, Ada!");
+  await expect(page.getByRole("alert")).toContainText("Use the desktop app");
 });
 
 test("can be installed", async ({ context, page }) => {
@@ -21,8 +19,6 @@ test("can be installed", async ({ context, page }) => {
 });
 
 test("has no development tools", async ({ page }) => {
-  await page.goto("/?mock=greet-fails");
-  await page.getByLabel("Name").fill("Ada");
-  await page.getByRole("button", { name: "Greet" }).click();
-  await expect(page.getByRole("status")).toHaveText("Hello, Ada!");
+  await page.goto("/?mock=freetube");
+  await expect(page.getByRole("alert")).toContainText("Use the desktop app");
 });

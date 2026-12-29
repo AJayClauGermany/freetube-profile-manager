@@ -1,6 +1,8 @@
 # This crate also runs in the browser. The standard library compiles there in full, but these parts
 # fail when called, so forbid them. Clippy reads only the nearest file, hence the repetition of the
 # settings from the root.
+# Names of programs, not of code.
+doc-valid-idents = ["..", "FreeTube", "NeDB", "YouTube"]
 allow-dbg-in-tests = true
 allow-expect-in-tests = true
 allow-indexing-slicing-in-tests = true

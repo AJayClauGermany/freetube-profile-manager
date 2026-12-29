@@ -1,24 +1,18 @@
 import { Effect, Layer } from "effect";
 import { HttpClient, HttpClientError } from "effect/http";
 
-import { Backend } from "../platform/backend.ts";
 import { Notifications, NotificationsBlocked } from "../platform/notifications.ts";
 import type { Platform, PlatformLayer } from "../platform/platform.ts";
-
-/** Replaces some backend methods; the others keep working. */
-const mockBackend = (methods: Partial<Backend["Service"]>) =>
-  Layer.effect(
-    Backend,
-    Effect.map(Backend, (backend) => ({ ...backend, ...methods })),
-  );
+import { fakeFreeTube } from "./freetube.ts";
 
 /**
  * Situations that are hard to reach by hand. During development, `/?mock=<name>` switches one on;
  * repeat the parameter to combine several. Everything a scenario does not replace stays real.
  */
 const scenarios = {
-  "greet-pending": mockBackend({ greet: () => Effect.never }),
-  "greet-fails": mockBackend({ greet: () => Effect.fail({ _tag: "NameTooLong", max: 3 }) }),
+  freetube: fakeFreeTube(),
+  "freetube-open": fakeFreeTube({ isRunning: true }),
+  "freetube-interferes": fakeFreeTube({ interferes: true }),
   "notifications-blocked": Layer.succeed(Notifications, {
     send: () => Effect.fail(new NotificationsBlocked()),
   }),

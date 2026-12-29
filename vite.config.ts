@@ -19,8 +19,6 @@ export default defineConfig({
       "**/bindings.ts",
       "**/wasm/app_wasm*",
       "docs/rules.d.ts",
-      // Only makes sense once it is in place. The Eject workflow checks it there.
-      "scripts/eject/**",
       "web/src/lib/platform/env.ts",
     ],
     // `typeCheck` stays off: it cannot read `.svelte` files, so `svelte-check` does all type checking.

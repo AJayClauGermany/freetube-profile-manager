@@ -6,7 +6,11 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 
 /** Commands */
 export const commands = {
-	greet: (name: string, options?: InvokeOptions) => typedError<Greeting, GreetError>(__TAURI_INVOKE("greet", { name }, options)),
+	review: (file: string, plan: string, options?: InvokeOptions) => typedError<Review, ProfilesError>(__TAURI_INVOKE("review", { file, plan }, options)),
+	change: (file: string, plan: string, change: Change, options?: InvokeOptions) => typedError<Review, ProfilesError>(__TAURI_INVOKE("change", { file, plan, change }, options)),
+	linesToSave: (file: string, plan: string, options?: InvokeOptions) => typedError<string, ProfilesError>(__TAURI_INVOKE("lines_to_save", { file, plan }, options)),
+	freetubeRead: (options?: InvokeOptions) => typedError<Snapshot, FreeTubeError>(__TAURI_INVOKE("freetube_read", undefined, options)),
+	freetubeAppend: (expected: string, lines: string, options?: InvokeOptions) => typedError<null, FreeTubeError>(__TAURI_INVOKE("freetube_append", { expected, lines }, options)),
 	storageGet: (key: string, options?: InvokeOptions) => typedError<string | null, StorageError>(__TAURI_INVOKE("storage_get", { key }, options)),
 	storageSet: (key: string, value: string, options?: InvokeOptions) => typedError<null, StorageError>(__TAURI_INVOKE("storage_set", { key, value }, options)),
 	storageRemove: (key: string, options?: InvokeOptions) => typedError<null, StorageError>(__TAURI_INVOKE("storage_remove", { key }, options)),
@@ -51,27 +55,137 @@ export const tauriEvents = {
 };
 
 /* Types */
-/**
- *  Why a greeting could not be created.
- * 
- *  Serialised with a `_tag` field so the frontend can use it as an Effect error unchanged.
- */
-export type GreetError = 
-/**  The name was empty or only whitespace. */
-{ _tag: "EmptyName" } | 
-/**  The name was longer than allowed. */
-{ _tag: "NameTooLong"; 
-/**  Longest accepted name, in characters. */
-max: number };
+/**  Something to change about the profiles. What it names but FreeTube no longer has is ignored. */
+export type Change = 
+/**  Put channels in a profile, and take them out of profiles that are kept apart from it. */
+{ _tag: "Put"; 
+/**  The channels. */
+channels: ChannelId[]; 
+/**  Where they go. */
+profile: ProfileId } | 
+/**  Take channels out of a profile. They stay subscribed. */
+{ _tag: "Take"; 
+/**  The channels. */
+channels: ChannelId[]; 
+/**  Where they are. */
+profile: ProfileId } | 
+/**  Add an empty profile. */
+{ _tag: "Create"; 
+/**  What to call it. */
+name: string } | 
+/**  Spread all channels alphabetically over as many profiles as that takes. */
+{ _tag: "Spread" } | 
+/**  Allow each channel in only one of these profiles from now on. */
+{ _tag: "KeepApart"; 
+/**  The profiles, at least two. */
+profiles: ProfileId[] } | 
+/**  Forget that these profiles are kept apart. */
+{ _tag: "AllowTogether"; 
+/**  The profiles, as they were given to `KeepApart`. */
+profiles: ProfileId[] } | 
+/**  Leave channels as they are in FreeTube. */
+{ _tag: "Revert"; 
+/**  The channels. */
+channels: ChannelId[] } | 
+/**  Leave everything as it is in FreeTube. */
+{ _tag: "RevertAll" };
 
-/**  A greeting for one person. */
-export type Greeting = {
-	/**  Text to show to the user. */
-	message: string,
+/**  Identifies a channel, as on YouTube. */
+export type ChannelId = string;
+
+/**  Why FreeTube's profiles could not be read or saved. */
+export type FreeTubeError = 
+/**  There is no file where FreeTube usually has it. */
+{ _tag: "NotFound"; 
+/**  Where it could have been. */
+searched: string[] } | 
+/**  FreeTube is open, and would undo what is saved now. */
+{ _tag: "Running" } | 
+/**  The file is not the one that the changes were made for. */
+{ _tag: "Outdated" } | 
+/**  The file could not be read or written. */
+{ _tag: "Failed"; 
+/**  The reason, from the operating system. */
+message: string };
+
+/**  A profile, without its channels. "All Channels" is not one, because it cannot be changed. */
+export type Profile = {
+	/**  Identifies it. */
+	id: ProfileId,
+	/**  Its name. */
+	name: string,
+	/**  Its colour in FreeTube, for CSS. */
+	color: string,
+	/**  How many channels it has, including changes that are not saved. */
+	size: number,
+	/**  Whether FreeTube does not have it yet. */
+	isNew: boolean,
+	/**  Whether it is one of those that all channels are spread over. */
+	isSpread: boolean,
+};
+
+/**  Identifies a profile in FreeTube. */
+export type ProfileId = string;
+
+/**  Why the profiles could not be read or changed. */
+export type ProfilesError = 
+/**  The file has no main profile, so it is empty or not from FreeTube. */
+{ _tag: "NoProfiles" } | 
+/**  A profile does not look as expected, maybe because FreeTube changed its format. */
+{ _tag: "UnknownFormat"; 
+/**  Where it is, counted from 1. */
+line: number } | 
+/**  The plan is not one that this version made. */
+{ _tag: "DamagedPlan" } | 
+/**  A new profile needs a name. */
+{ _tag: "EmptyName" } | 
+/**  Another profile is called the same. */
+{ _tag: "NameTaken" };
+
+/**  FreeTube's profiles with the changes that are not saved yet. */
+export type Review = {
+	/**  Pass this to the next call, and keep it. Only this crate knows what it means. */
+	plan: string,
+	/**  Every channel, in alphabetical order. */
+	channels: Subscription[],
+	/**  Every profile, in alphabetical order. Those that all channels are spread over come last. */
+	profiles: Profile[],
+	/**  Which profiles are kept apart, apart from those that all channels are spread over. */
+	apart: ProfileId[][],
+	/**  Most channels that a profile should have. */
+	limit: number,
+	/**  The names of channels whose planned change was dropped, because FreeTube changed them too. */
+	overridden: string[],
+};
+
+/**  FreeTube's profiles at one moment. */
+export type Snapshot = {
+	/**  Where the file is. */
+	path: string,
+	/**  Everything in it. */
+	text: string,
+	/**  Whether FreeTube is open, so that nothing can be saved. */
+	isRunning: boolean,
 };
 
 /**  A [`StoreError`] in a form the frontend can receive. */
 export type StorageError = { _tag: "StorageError"; message: string };
+
+/**  A channel, and the profiles it is in. */
+export type Subscription = {
+	/**  Identifies it. */
+	id: ChannelId,
+	/**  Its name. */
+	name: string,
+	/**  The profiles it is in, including changes that are not saved. Leaves out "All Channels". */
+	profiles: ProfileId[],
+	/**  The profiles it is in according to FreeTube. */
+	saved: ProfileId[],
+	/**  Those of `profiles` that are kept apart, but both have it. */
+	clashes: ProfileId[],
+	/**  Whether a profile that is not too large has it. */
+	isCovered: boolean,
+};
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {

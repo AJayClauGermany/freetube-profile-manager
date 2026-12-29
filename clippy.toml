@@ -1,3 +1,5 @@
+# Names of programs, not of code.
+doc-valid-idents = ["..", "FreeTube", "NeDB", "YouTube"]
 allow-dbg-in-tests = true
 allow-expect-in-tests = true
 allow-indexing-slicing-in-tests = true

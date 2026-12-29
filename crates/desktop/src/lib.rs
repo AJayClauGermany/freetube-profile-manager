@@ -6,6 +6,7 @@ compile_error!(
 );
 
 mod commands;
+mod freetube;
 mod storage;
 
 use std::path::{Path, PathBuf};
@@ -24,7 +25,11 @@ fn ipc() -> Builder<tauri::Wry> {
     Builder::new()
         .error_handling(ErrorHandlingMode::Result)
         .commands(collect_commands![
-            commands::greet,
+            commands::review,
+            commands::change,
+            commands::lines_to_save,
+            freetube::freetube_read,
+            freetube::freetube_append,
             storage::storage_get,
             storage::storage_set,
             storage::storage_remove,
