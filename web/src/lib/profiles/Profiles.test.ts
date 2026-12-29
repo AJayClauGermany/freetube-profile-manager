@@ -96,6 +96,23 @@ test("gives way to what FreeTube changed", async () => {
   await expect.poll(() => isChecked("Zen Labs in News")).toBe(true);
 });
 
+// The app said nothing: it stayed on "Loading…", or as if nobody had clicked on the button.
+test("says so after a crash, and lets people try again", async () => {
+  open("freetube-crashes");
+  expect((await screen.findByRole("alert")).textContent).toContain("Something went wrong");
+  await click("button", "Try again");
+
+  await click("checkbox", "Amber Labs in Music");
+  await screen.findByText(/1 change not saved/u);
+  await click("button", "Save to FreeTube");
+  expect((await screen.findByRole("alert")).textContent).toContain("Something went wrong");
+  await screen.findByText(/1 change not saved/u);
+  await click("button", "Save to FreeTube");
+  await waitFor(() => {
+    expect(screen.queryByText(/not saved/u)).toBeNull();
+  });
+});
+
 test("says that browsers cannot do it", async () => {
   open();
   expect((await screen.findByRole("alert")).textContent).toContain("Use the desktop app");

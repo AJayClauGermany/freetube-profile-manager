@@ -5,6 +5,6 @@ import { contract } from "./contract.ts";
 import { WebPlatform } from "./web/index.ts";
 
 // The checks that need no server or real browser, for quick feedback. `pnpm e2e` runs all of them.
-for (const name of ["plans changes to profiles", "stores values"] as const) {
+for (const name of ["plans changes to profiles", "stores values", "stores any text"] as const) {
   it.effect(name, () => contract[name].pipe(Effect.provide(WebPlatform)));
 }

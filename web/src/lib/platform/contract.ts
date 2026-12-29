@@ -1,4 +1,4 @@
-import { Effect, Equal, Schema } from "effect";
+import { Arbitrary, Effect, Equal, Schema } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
 import { KeyValueStore } from "effect/persistence";
 
@@ -40,6 +40,10 @@ const plansChanges: Check = Effect.gen(function* () {
   });
   yield* expectEqual(planned.channels[0]?.profiles, [profile?.id]);
 
+  // Half of an emoji, as in `"👋".slice(0, 1)`, is text in JavaScript but not in Rust.
+  const cut = yield* backend.change(file, "", { _tag: "Create", name: "a\uD83D" });
+  yield* expectEqual(cut.profiles[0]?.name, "a\uFFFD");
+
   const lines = yield* backend.linesToSave(file, planned.plan);
   const saved = yield* backend.review(file + lines, planned.plan);
   yield* expectEqual(saved.channels[0]?.saved, [profile?.id]);
@@ -67,6 +71,21 @@ const stores: Check = Effect.gen(function* () {
   yield* expectEqual(yield* store.size, 0);
 });
 
+// Half of an emoji, as in `"👋".slice(0, 1)`, is text in JavaScript but not in Rust. Storing it
+// crashed the desktop app, while browsers replace it with "�".
+const storesAnyText: Check = Effect.gen(function* () {
+  const store = KeyValueStore.prefix(yield* KeyValueStore.KeyValueStore, "contract:");
+  const isStored = Effect.fn("contract.isStored")(function* (text: string) {
+    yield* store.set(text, text);
+    const stored = yield* store.get(text);
+    return stored?.toWellFormed() === text.toWellFormed();
+  });
+  yield* expectEqual(yield* isStored("a\uD83D"), true);
+  const result = yield* Arbitrary.checkEffect(Arbitrary.schema(Schema.String), isStored);
+  yield* expectEqual(Arbitrary.formatCheckFailure(result), undefined);
+  yield* store.clear;
+});
+
 const fetches: Check = Effect.gen(function* () {
   const { name } = yield* HttpClient.get(`${location.origin}/manifest.webmanifest`).pipe(
     Effect.flatMap(HttpClientResponse.schemaBodyJson(Schema.Struct({ name: Schema.String }))),
@@ -91,6 +110,7 @@ export const contract = {
   "plans changes to profiles": plansChanges,
   "reads the profiles of FreeTube, or says why not": findsFreeTube,
   "stores values": stores,
+  "stores any text": storesAnyText,
   "fetches over HTTP": fetches,
   "reports unreachable servers": reportsUnreachableServers,
   "sends notifications": notifies,

@@ -34,16 +34,24 @@ const CHANGED_BY_FREETUBE = profile("music", "Music", "#AA00FF", ["Records", "Am
 
 /**
  * FreeTube on a computer, with 320 channels. It keeps what is saved until the page is reloaded.
- * `interferes` changes a profile right before the first attempt to save.
+ * `interferes` changes a profile right before the first attempt to save. `crashes` has a bug that
+ * shows the first time that the file is read, and the first time that it is saved.
  */
-export const fakeFreeTube = ({ isRunning = false, interferes = false } = {}) =>
+export const fakeFreeTube = ({ isRunning = false, interferes = false, crashes = false } = {}) =>
   Layer.sync(FreeTube, () => {
     let text = SAMPLE;
     let isChanged = !interferes;
+    const bugs = new Set(crashes ? ["read", "append"] : []);
+    // Fails like a command that panicked.
+    const crashOnce = (name: string) =>
+      Effect.suspend(() => (bugs.delete(name) ? Effect.die("a bug") : Effect.void));
     return {
-      read: Effect.sync(() => ({ path: "/home/ada/FreeTube/profiles.db", text, isRunning })),
-      append: (expected, lines) =>
-        Effect.suspend((): Effect.Effect<void, FreeTubeProblem> => {
+      read: crashOnce("read").pipe(
+        Effect.map(() => ({ path: "/home/ada/FreeTube/profiles.db", text, isRunning })),
+      ),
+      append: Effect.fnUntraced(function* (expected, lines) {
+        yield* crashOnce("append");
+        yield* Effect.suspend((): Effect.Effect<void, FreeTubeProblem> => {
           if (isRunning) {
             return Effect.fail({ _tag: "Running" });
           }
@@ -56,6 +64,7 @@ export const fakeFreeTube = ({ isRunning = false, interferes = false } = {}) =>
           }
           text += lines;
           return Effect.void;
-        }),
+        });
+      }),
     };
   });
