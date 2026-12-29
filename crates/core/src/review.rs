@@ -518,6 +518,30 @@ mod tests {
     }
 
     #[test]
+    fn keeps_apart_only_profiles_that_can_be() {
+        let file = main_profile(&["a"]) + &line("m", "Music", &["a"]) + &line("p", "Podcasts", &[]);
+        let spread = change_all(&file, [Change::Spread]);
+        let part = spread
+            .profiles
+            .iter()
+            .find(|one| one.name.starts_with("A–Z"));
+        let part = part.unwrap().id.clone();
+        let apart = |plan: &str, group: &[ProfileId]| {
+            let profiles = group.to_vec();
+            change(&file, plan, Change::KeepApart { profiles }).unwrap()
+        };
+
+        for other in [profile("m"), profile("gone"), part] {
+            let alone = apart(&spread.plan, &[profile("m"), other]);
+            assert_eq!(alone.apart, spread.apart);
+        }
+        let pair = [profile("m"), profile("p")];
+        let once = apart(&spread.plan, &pair);
+        assert_eq!(once.apart.len(), spread.apart.len() + 1);
+        assert_eq!(apart(&once.plan, &pair).apart, once.apart);
+    }
+
+    #[test]
     fn spreads_all_channels_alphabetically() {
         let names: Vec<_> = (0..300).map(|number| format!("channel {number}")).collect();
         let mut names: Vec<_> = names.iter().map(String::as_str).collect();
