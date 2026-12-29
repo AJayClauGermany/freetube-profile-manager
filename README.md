@@ -21,6 +21,13 @@ The app cannot remove a subscription or delete a profile. Do that in FreeTube. I
 
 Up to version 0.24, FreeTube switches to RSS as soon as a profile has 125 channels. Since version 0.25, it loads large profiles in batches of 80 instead, with a pause in between, and does not switch any more.
 
+## Try it without setting anything up
+
+GitHub builds the app for Linux and macOS for every pull request, and for `main`. Open the latest successful run of [Builds](https://github.com/AJayClauGermany/freetube-profile-manager/actions/workflows/builds.yml), and download a file under "Artifacts", at the bottom. That needs a GitHub account, and the files are kept for 30 days.
+
+- **macOS**, Apple Silicon and Intel: open the `.dmg` and drag the app to Applications. Apple has not checked the app, so macOS blocks it the first time. Allow it in System Settings, under Privacy & Security, with "Open Anyway".
+- **Linux**, 64-bit Intel and AMD: install the `.deb` on Debian and Ubuntu. Elsewhere, make the `.AppImage` executable with `chmod +x` and run it.
+
 ## Setup
 
 [mise](https://mise.jdx.dev) installs everything, in the versions this project uses. [Install it and activate it in your shell](https://mise.jdx.dev/getting-started.html), then run this in the repository:
@@ -71,4 +78,4 @@ docs             how documentation works, and why things are built this way
 skill-library    skills for agents, to pick from. Inactive until copied
 ```
 
-[AGENTS.md](AGENTS.md) explains how to work on it, and [docs/README.md](docs/README.md) how changes are documented. Releases are prepared but switched off: see [the draft workflow](.github/drafts/release.yml).
+[AGENTS.md](AGENTS.md) explains how to work on it, and [docs/README.md](docs/README.md) how changes are documented. Versioned releases are prepared but switched off: see [the draft workflow](.github/drafts/release.yml).
