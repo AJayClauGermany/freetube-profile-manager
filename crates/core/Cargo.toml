@@ -15,10 +15,13 @@ wasm = ["dep:tsify", "dep:wasm-bindgen"]
 
 [dependencies]
 serde.workspace = true
+serde_json.workspace = true
 specta = { workspace = true, optional = true }
 thiserror.workspace = true
 tracing.workspace = true
 tsify = { version = "0.5.8", optional = true }
+unicode-normalization = "0.1.26"
+uuid = { version = "1.30.0", features = ["v4"] }
 wasm-bindgen = { version = "0.2.130", optional = true }
 
 [package.metadata.cargo-shear]

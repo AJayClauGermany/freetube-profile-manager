@@ -1,0 +1,84 @@
+name: Builds
+
+# Builds the desktop app for Linux and macOS, so that people can try a pull request without setting
+# anything up. The files are at the bottom of the page of each run. Releases are separate: see
+# `.github/drafts/release.yml`.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths-ignore: ["docs/**", "openspec/**", "skill-library/**", "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Only the latest version of a pull request is worth trying.
+concurrency:
+  group: builds-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    # The oldest supported version, so that the result runs on more systems.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev libayatana-appindicator3-dev xvfb
+      - uses: Swatinem/rust-cache@v2
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version-file: .node-version
+          cache: true
+      - run: vp run --filter desktop build --bundles appimage,deb
+      # `timeout` reports 124 if it had to stop the app, so if the app did not stop by itself.
+      - name: Check that it starts
+        run: |
+          chmod +x target/release/bundle/appimage/*.AppImage
+          status=0
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a timeout 15 target/release/bundle/appimage/*.AppImage || status=$?
+          test "$status" -eq 124
+      - uses: actions/upload-artifact@v7
+        with:
+          path: target/release/bundle/appimage/*.AppImage
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        with:
+          path: target/release/bundle/deb/*.deb
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version-file: .node-version
+          cache: true
+      # One file for both Apple Silicon and Intel. Makes the .app that is checked below, too.
+      - run: vp run --filter desktop build --target universal-apple-darwin --bundles app,dmg
+      - name: Check that it is signed and starts
+        run: |
+          app="target/universal-apple-darwin/release/bundle/macos/FreeTube Profile Manager.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          lipo "$app/Contents/MacOS/app-desktop" -verify_arch arm64 x86_64
+          "$app/Contents/MacOS/app-desktop" &
+          sleep 15
+          kill $!
+      - uses: actions/upload-artifact@v7
+        with:
+          path: target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          archive: false
+          if-no-files-found: error
+          retention-days: 30

@@ -2,13 +2,17 @@ import { Effect, Layer } from "effect";
 
 import { Backend } from "../backend.ts";
 import { call } from "../command.ts";
-import init, { greet } from "./wasm/app_wasm.js";
+import init, { change, linesToSave, review } from "./wasm/app_wasm.js";
 import wasm from "./wasm/app_wasm_bg.wasm?url";
 
 /** Runs `app-core` in the browser, as WebAssembly. */
 export const WebBackend = Layer.effect(
   Backend,
   Effect.promise(() => init({ module_or_path: wasm })).pipe(
-    Effect.as({ greet: (name) => call("greet", () => greet(name)) }),
+    Effect.as({
+      review: (file, plan) => call("review", () => review(file, plan)),
+      change: (file, plan, next) => call("change", () => change(file, plan, next)),
+      linesToSave: (file, plan) => call("linesToSave", () => linesToSave(file, plan)),
+    }),
   ),
 );

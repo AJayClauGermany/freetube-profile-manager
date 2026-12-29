@@ -3,6 +3,7 @@ import { HttpClient, HttpClientResponse } from "effect/http";
 import { KeyValueStore } from "effect/persistence";
 
 import { Backend } from "./backend.ts";
+import { FreeTube } from "./freetube.ts";
 import { Notifications } from "./notifications.ts";
 import type { Platform } from "./platform.ts";
 
@@ -19,16 +20,36 @@ const expectEqual = (actual: unknown, expected: unknown) =>
 
 type Check = Effect.Effect<void, unknown, Platform>;
 
-const greets: Check = Effect.gen(function* () {
+const plansChanges: Check = Effect.gen(function* () {
   const backend = yield* Backend;
-  // `app-core` tests the logic. This tests the way to it, for results and for errors with fields.
-  yield* expectEqual(yield* backend.greet("Zoë"), { message: "Hello, Zoë!" });
-  yield* expectEqual(yield* Effect.flip(backend.greet("")), { _tag: "EmptyName" });
-  yield* expectEqual(yield* Effect.flip(backend.greet("a".repeat(51))), {
-    _tag: "NameTooLong",
-    max: 50,
+  const file = `${JSON.stringify({
+    _id: "allChannels",
+    name: "All Channels",
+    bgColor: "#000000",
+    textColor: "#FFFFFF",
+    subscriptions: [{ id: "UC1", name: "Zoë", thumbnail: null }],
+  })}\n`;
+  // `app-core` tests the logic. This tests the way to it, for all kinds of input and output.
+  const { plan, profiles } = yield* backend.change(file, "", { _tag: "Create", name: "Müsic" });
+  const [profile] = profiles;
+  yield* expectEqual(profile?.name, "Müsic");
+  const planned = yield* backend.change(file, plan, {
+    _tag: "Put",
+    channels: ["UC1"],
+    profile: profile?.id ?? "",
   });
+  yield* expectEqual(planned.channels[0]?.profiles, [profile?.id]);
+
+  const lines = yield* backend.linesToSave(file, planned.plan);
+  const saved = yield* backend.review(file + lines, planned.plan);
+  yield* expectEqual(saved.channels[0]?.saved, [profile?.id]);
+  yield* expectEqual(yield* Effect.flip(backend.review("", "")), { _tag: "NoProfiles" });
 });
+
+const findsFreeTube: Check = FreeTube.use((freetube) => freetube.read).pipe(
+  // Most computers that run this do not have it, and say so.
+  Effect.catchTags({ NotFound: () => Effect.void, OnlyOnDesktop: () => Effect.void }),
+);
 
 const stores: Check = Effect.gen(function* () {
   const store = KeyValueStore.prefix(yield* KeyValueStore.KeyValueStore, "contract:");
@@ -50,7 +71,7 @@ const fetches: Check = Effect.gen(function* () {
   const { name } = yield* HttpClient.get(`${location.origin}/manifest.webmanifest`).pipe(
     Effect.flatMap(HttpClientResponse.schemaBodyJson(Schema.Struct({ name: Schema.String }))),
   );
-  yield* expectEqual(name, "App");
+  yield* expectEqual(name, "FreeTube Profile Manager");
 });
 
 const reportsUnreachableServers: Check = HttpClient.get("http://localhost:1").pipe(
@@ -67,7 +88,8 @@ const notifies: Check = Notifications.use((notifications) =>
  * with `pnpm e2e` and in the desktop app with `pnpm e2e:desktop`. Open `/dev/contract` to see it.
  */
 export const contract = {
-  "greets, or explains why not": greets,
+  "plans changes to profiles": plansChanges,
+  "reads the profiles of FreeTube, or says why not": findsFreeTube,
   "stores values": stores,
   "fetches over HTTP": fetches,
   "reports unreachable servers": reportsUnreachableServers,

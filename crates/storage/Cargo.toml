@@ -12,7 +12,7 @@ publish.workspace = true
 sqlite = ["dep:sqlx"]
 
 [dependencies]
-serde_json = "1.0.157"
+serde_json.workspace = true
 sqlx = { version = "0.9.1", default-features = false, features = [
   "macros",
   "migrate",

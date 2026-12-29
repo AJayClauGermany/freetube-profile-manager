@@ -94,20 +94,12 @@ pnpm --silent dlx @sveltejs/mcp@0.1.31 svelte-autofixer "$file"
 
 ## cli (arguments)
 
-> Run the command-line interface, such as: mask cli "greet Ada"
+> Run the command-line interface, such as: mask cli "profiles ~/.config/FreeTube/profiles.db"
 
 Mask accepts no lists, so quote everything together.
 
 ```bash
 eval "scripts/env.sh run cargo run --quiet -- $arguments"
-```
-
-## tui
-
-> Run the terminal interface
-
-```bash
-scripts/env.sh run cargo tui
 ```
 
 ## env
@@ -371,39 +363,4 @@ scripts/docs.sh decide "$domain" "$title"
 
 ```bash
 pnpm --filter desktop icons
-```
-
-## eject
-
-> Reduce the template to one half
-
-Needs a clean working tree, so `git restore .` undoes it. Commands that only the other half needs are removed, and the rest keep working.
-
-### eject rust
-
-> Keep only the Rust crates that do not need Tauri: the core, and interfaces to it
-
-```bash
-scripts/eject.sh rust
-```
-
-### eject web
-
-> Keep only the frontend, with SvelteKit instead of Rust. A static site, unless told otherwise
-
-**OPTIONS**
-
-- server
-  - flags: --server
-  - desc: Use SvelteKit as the server too
-- remote
-  - flags: --remote
-  - desc: Like --server, but call it through SvelteKit's experimental remote functions
-
-```bash
-if [[ -n "${remote:-}" ]]; then
-  scripts/eject.sh web remote
-else
-  scripts/eject.sh web ${server:+server}
-fi
 ```

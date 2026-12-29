@@ -4,12 +4,14 @@ import { KeyValueStore } from "effect/persistence";
 
 import type { PlatformLayer } from "../platform.ts";
 import { WebBackend } from "./backend.ts";
+import { WebFreeTube } from "./freetube.ts";
 import { WebNotifications } from "./notifications.ts";
 import { ServiceWorker } from "./service-worker.ts";
 
 /** Any browser, including the installed web app. */
 export const WebPlatform: PlatformLayer = Layer.mergeAll(
   WebBackend,
+  WebFreeTube,
   WebNotifications,
   FetchHttpClient.layer,
   KeyValueStore.layerStorage(() => localStorage),

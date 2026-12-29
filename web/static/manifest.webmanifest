@@ -1,6 +1,6 @@
 {
-  "name": "App",
-  "short_name": "App",
+  "name": "FreeTube Profile Manager",
+  "short_name": "Profiles",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

@@ -25,6 +25,9 @@ deny = [
     "tauri-specta",
     "tauri-specta-pin",
   ] },
+  { crate = "app-freetube", reason = "the core and the browser have no files", wrappers = [
+    "app-desktop",
+  ] },
   { crate = "app-storage", reason = "the core and the browser have no files; the CLI may be added here", wrappers = [
     "app-desktop",
   ] },

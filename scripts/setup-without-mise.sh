@@ -43,18 +43,11 @@ fi
 wanted="$(version github:dmno-dev/varlock)"
 has "$wanted" varlock --version || npm install --global --silent "varlock@$wanted"
 
-if [[ -f package.json ]]; then
-  pnpm install
-  # Cloud sessions may come with a browser, which `web/playwright.config.ts` finds.
-  if [[ ! -e "${PLAYWRIGHT_BROWSERS_PATH:-}/chromium" ]]; then
-    pnpm --filter web exec playwright install --no-shell chromium
-  fi
-else
-  # After `mask eject rust`, for `mask check docs`.
-  npm install --global --silent \
-    "@fission-ai/openspec@$(version npm:@fission-ai/openspec)" "archgate@$(version npm:archgate)"
+pnpm install
+# Cloud sessions may come with a browser, which `web/playwright.config.ts` finds.
+if [[ ! -e "${PLAYWRIGHT_BROWSERS_PATH:-}/chromium" ]]; then
+  pnpm --filter web exec playwright install --no-shell chromium
 fi
-
 if [[ "${1:-}" == --desktop ]]; then
   mapfile -t packages < <(sed -nE '/^# What Tauri needs/,/^$/s/^"apt:([^"]+)".*/\1/p' mise.toml)
   sudo="$([[ "$(id -u)" == 0 ]] || echo sudo)"

@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -46,6 +46,8 @@ const isUp = async (url: string) => {
 };
 
 let driverUrl = "";
+// The app takes this for the home folder.
+let home = "";
 // Includes what the app logs.
 let driverOutput = "";
 
@@ -104,12 +106,23 @@ function startFrontend() {
   });
 }
 
+/** FreeTube's profiles in the temporary home folder. */
+export const freetube = {
+  path: () => path.join(home, "FreeTube/profiles.db"),
+  read: () => readFile(freetube.path(), "utf8"),
+  write: async (text: string) => {
+    await mkdir(path.dirname(freetube.path()), { recursive: true });
+    await writeFile(freetube.path(), text);
+  },
+};
+
 /**
  * Starts the frontend and WebDriver, with app data in a temporary directory. The `e2e` script builds
  * all Rust code first, because the frontend would otherwise compile it before it starts to respond.
  */
 export async function setUp() {
   const data = await mkdtemp(path.join(tmpdir(), "app-e2e-"));
+  home = data;
   const port = await findFreePort();
   driverUrl = `http://localhost:${port}`;
 
@@ -123,6 +136,9 @@ export async function setUp() {
       // Tauri ignores WebDriver without this.
       TAURI_WEBVIEW_AUTOMATION: "true",
       XDG_DATA_HOME: data,
+      // Keeps the tests away from the profiles of a real FreeTube, also if it is a Flatpak.
+      XDG_CONFIG_HOME: data,
+      HOME: data,
     },
   });
   driverOutput = "";

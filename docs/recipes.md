@@ -1,6 +1,6 @@
 # Recipes
 
-The example feature sends one string to Rust. These are the next things that apps need, as they were solved in [Audio Noter](https://github.com/AJayClauGermany/audio-noter/tree/f8daaf621da13cd259d58b4ddef18840f632925a7ea827489d0826135c3bdb4c), which was made from this template. The links go to code that works.
+These are things that apps need, as they were solved in [Audio Noter](https://github.com/AJayClauGermany/audio-noter/tree/f8daaf621da13cd259d58b4ddef18840f632925a7ea827489d0826135c3bdb4c), which was made from this template. The links go to code that works.
 
 ## Where state belongs
 
@@ -17,7 +17,7 @@ A queue or a player that only exists while the window is open belongs to the fro
 
 ## Structs, lists and enums
 
-Types that go to the frontend copy the derives of `Greeting`. Types that come from it work the same way, as arguments of the command. For the browser, the function in `crates/wasm` takes `Ts<T>` and calls `to_rust()`, see [`lib.rs`](https://github.com/AJayClauGermany/audio-noter/blob/f8daaf621da13cd259d58b4ddef18840f632925a7ea827489d0826135c3bdb4c/crates/wasm/src/lib.rs).
+Types that go to the frontend copy the derives of `Review`. Types that come from it work the same way, as arguments of the command. For the browser, the function in `crates/wasm` takes `Ts<T>` and calls `to_rust()`, see [`lib.rs`](https://github.com/AJayClauGermany/audio-noter/blob/f8daaf621da13cd259d58b4ddef18840f632925a7ea827489d0826135c3bdb4c/crates/wasm/src/lib.rs).
 
 ## Calls that cannot fail
 
@@ -69,21 +69,16 @@ An array of numbers in JSON is several times larger than the data. Send raw byte
 
 If the crate needs a system library or must stay out of other crates, these files change too:
 
-| File                                                             | What                                                    |
-| ---------------------------------------------------------------- | ------------------------------------------------------- |
-| `deny.toml`                                                      | Which crates may depend on it, and new licences         |
-| `mise.toml`                                                      | The library, below "What Tauri needs"                   |
-| `.github/workflows/desktop.yml` and `.github/drafts/release.yml` | The library, in `apt-get install`                       |
-| `.github/workflows/rust.yml`                                     | `--exclude` the crate, and check it in `desktop.yml`    |
-| `scripts/eject.sh`                                               | Remove the crate for `rust`, if it is of no use there   |
-| `crates/desktop/Info.plist`                                      | Why macOS should allow a device, such as the microphone |
+| File                                                                                    | What                                                    |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `deny.toml`                                                                             | Which crates may depend on it, and new licences         |
+| `mise.toml`                                                                             | The library, below "What Tauri needs"                   |
+| `desktop.yml` and `builds.yml` in `.github/workflows`, and `.github/drafts/release.yml` | The library, in `apt-get install`                       |
+| `.github/workflows/rust.yml`                                                            | `--exclude` the crate, and check it in `desktop.yml`    |
+| `crates/desktop/Info.plist`                                                             | Why macOS should allow a device, such as the microphone |
 
 `.github/workflows/platforms.yml` compiles it for macOS and Windows.
 
 ## Servers on the same computer
 
 The desktop app may call every HTTPS address, but `http://localhost` only during development. For a tool that people run themselves, such as Ollama, add its address to `crates/desktop/capabilities/default.json`: `{ "url": "http://localhost:11434/*" }`.
-
-## Another interface in Rust
-
-After `mask eject rust`, or next to Tauri, an interface is a crate that depends on `app-core` and contains no logic, like `crates/cli`. The terminal interface shows how to test one: state in a struct, `handle` changes it, `draw` shows it. For a native window, choose a toolkit from [blessed.rs](https://blessed.rs/crates#section-graphics-subsection-gui).

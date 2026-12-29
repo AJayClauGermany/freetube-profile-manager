@@ -3,6 +3,7 @@ import type { HttpClient } from "effect/http";
 import type { KeyValueStore } from "effect/persistence";
 
 import type { Backend } from "./backend.ts";
+import type { FreeTube } from "./freetube.ts";
 import type { Notifications } from "./notifications.ts";
 
 /**
@@ -12,6 +13,7 @@ import type { Notifications } from "./notifications.ts";
  */
 export type Platform =
   | Backend
+  | FreeTube
   | HttpClient.HttpClient
   | KeyValueStore.KeyValueStore
   | Notifications;
