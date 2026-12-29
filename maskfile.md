@@ -4,7 +4,7 @@ One command for each task, whether it needs pnpm, Cargo or both. [Mask](https://
 
 Some commands take a part, such as `mask check web`. Without one, they cover everything, except that `mask dev` uses the browser.
 
-These commands only call others. Anything longer than a few lines belongs in `scripts/`, and anything the frontend or Rust needs on its own in `package.json` or `.cargo/config.toml`, so that it also works without Mask.
+These commands only call others. Anything longer than a few lines belongs in `scripts/`, and anything the frontend or Rust needs on its own in `package.json` or `.cargo/config.toml`, so that it also works without Mask. Mask only finds this file from the root of the repository, and takes a fixed number of arguments, so call pnpm or Cargo directly to pass others.
 
 ## setup
 
@@ -76,7 +76,7 @@ eval "pnpm --silent --package=@hypothesi/tauri-mcp-cli@0.13.3 dlx tauri-mcp $com
 
 > Look into a page with Chrome's DevTools, such as: mask browser start
 
-Optional. Records what makes a page slow, compares memory and shows requests. AGENTS.md has an example, and `mask browser help` lists the commands. The first run downloads [the tool](https://github.com/ChromeDevTools/chrome-devtools-mcp).
+Optional. Records what makes a page slow, compares memory and shows requests. [docs/running-app.md](docs/running-app.md) has an example, and `mask browser help` lists the commands. The first run downloads [the tool](https://github.com/ChromeDevTools/chrome-devtools-mcp).
 
 ```bash
 eval "pnpm --silent browser $command"
@@ -214,7 +214,7 @@ pnpm e2e
 
 > Run the end-to-end tests in the desktop app. Linux only, skipped elsewhere
 
-Needs `webkitgtk-webdriver`, called `webkit2gtk-driver` before Ubuntu 26.04. Without a display, it also needs `xvfb`.
+Needs `webkitgtk-webdriver`, called `webkit2gtk-driver` before Ubuntu 26.04. Without a display, it also needs `xvfb`. `WEBKIT_DRIVER` says where the driver is, if not in `/usr/bin`.
 
 ```bash
 if [[ "$(uname)" == Linux && -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
@@ -303,7 +303,7 @@ mise exec cargo:cargo-mutants@27.1.0 -- cargo mutants --package app-core
 
 > Check the proofs in the core, which hold for every input they cover
 
-Optional, and does nothing until there is a proof. [GEN-006](docs/decisions/GEN-006-proofs-before-tests.md) shows how to write one. The first run compiles Kani, and downloads its compiler.
+Optional, and does nothing until there is a proof. [GEN-006](docs/decisions/GEN-006-proofs-before-tests.md) shows how to write one. The first run compiles Kani, and downloads its compiler. `.github/workflows/rust.yml` has the same version.
 
 ```bash
 mise exec cargo:kani-verifier@0.69.0 -- cargo prove
@@ -359,8 +359,8 @@ scripts/docs.sh decide "$domain" "$title"
 
 ## icons
 
-> Regenerate the desktop app's icons from crates/desktop/icon.svg
+> Regenerate all icons from web/static/icons/icon.svg
 
 ```bash
-pnpm --filter desktop icons
+pnpm icons
 ```

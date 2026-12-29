@@ -14,7 +14,11 @@ import type { getRuntime } from "../runtime.ts";
 const PLAN_KEY = "plan";
 
 type Snapshot = Effect.Success<FreeTube["Service"]["read"]>;
-type Problem = FreeTubeProblem | ProfilesError;
+/** A bug, such as a panic in Rust. */
+interface Crashed {
+  readonly _tag: "Crashed";
+}
+type Problem = FreeTubeProblem | ProfilesError | Crashed;
 
 type State =
   | { readonly status: "loading" }
@@ -36,6 +40,7 @@ export const describe = Match.typeTags<Problem>()({
   DamagedPlan: () => "Your unsaved changes are damaged. FreeTube's own profiles are not affected.",
   EmptyName: () => "Please enter a name.",
   NameTaken: () => "There is already a profile with this name.",
+  Crashed: () => "Something went wrong. Please try again.",
 });
 
 // FreeTube has the profiles. If only the unsaved changes cannot be kept for later, go on without.
@@ -88,6 +93,10 @@ export class Planner {
     return this.#runtime.runPromise(
       step.pipe(
         (effect) => this.#oneAtATime.withPermit(effect),
+        // Otherwise, the app would wait forever, or do nothing without saying so.
+        Effect.catchDefect((defect) =>
+          Effect.logError(defect).pipe(Effect.andThen(Effect.fail<Crashed>({ _tag: "Crashed" }))),
+        ),
         Effect.match({
           onSuccess: () => true,
           onFailure: (problem) => {

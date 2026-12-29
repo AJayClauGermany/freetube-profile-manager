@@ -33,7 +33,9 @@ jobs:
         with:
           node-version-file: .node-version
           cache: true
-      # TODO: sign the builds. Unsigned apps trigger warnings on macOS and Windows.
+      # TODO: sign the builds with certificates. Until then, people have to allow the app before they
+      # can open it. On macOS, `signingIdentity` in `tauri.conf.json` signs without a certificate.
+      # Leave it there until you have one: Macs with Apple silicon do not open unsigned apps at all.
       #   macOS: https://v2.tauri.app/distribute/sign/macos/
       #   Windows: https://v2.tauri.app/distribute/sign/windows/
       # TODO: for automatic updates, set up https://v2.tauri.app/plugin/updater/

@@ -1,6 +1,6 @@
 # Recipes
 
-These are things that apps need, as they were solved in [Audio Noter](https://github.com/AJayClauGermany/audio-noter/tree/f8daaf621da13cd259d58b4ddef18840f632925a7ea827489d0826135c3bdb4c), which was made from this template. The links go to code that works.
+These are things that apps need, as they were solved in [Audio Noter](https://github.com/AJayClauGermany/audio-noter/tree/f8daaf621da13cd259d58b4ddef18840f632925a7ea827489d0826135c3bdb4c), which was made from the same template. The links go to code that works.
 
 ## Where state belongs
 
@@ -66,6 +66,7 @@ An array of numbers in JSON is several times larger than the data. Send raw byte
 3. Describe the service in `platform/`. Take its types from Rust: `import type { Model } from "./tauri/bindings.ts"`. Fallow allows that for types only.
 4. Implement it in `platform/tauri` and in `platform/web`, where it may fail with a typed error, or say that nothing is available.
 5. Add a check to `contract.ts` that also passes where the device is missing, as on CI.
+6. If it writes to something that belongs to someone else, such as the files of another program, also test that from end to end. [docs/testing.md](testing.md#end-to-end-tests) says why.
 
 If the crate needs a system library or must stay out of other crates, these files change too:
 
@@ -82,3 +83,17 @@ If the crate needs a system library or must stay out of other crates, these file
 ## Servers on the same computer
 
 The desktop app may call every HTTPS address, but `http://localhost` only during development. For a tool that people run themselves, such as Ollama, add its address to `crates/desktop/capabilities/default.json`: `{ "url": "http://localhost:11434/*" }`.
+
+## SQLite instead of a JSON file
+
+The desktop app keeps its data in a JSON file. For SQLite, add `default = ["sqlite"]` to the features in `crates/desktop/Cargo.toml`. Data that exists is not carried over.
+
+## Which crates work in browsers
+
+`crates/core` has no files, processes, sockets, threads or system clock. Three checks enforce this:
+
+- `cargo lint` rejects those parts of the standard library, listed in `crates/core/clippy.toml`. A plain build does not: they compile for browsers and fail when called.
+- `cargo wasm` fails for crates that do not support browsers. A crate that compiles but fails when called is not caught, so call new ones from `contract.ts`.
+- TypeScript fails if a platform lacks something the frontend uses.
+
+Prefer the recommendations of [blessed.rs](https://blessed.rs/crates). These were called successfully in WebAssembly: `argon2`, `futures`, `indexmap`, `itertools`, `jiff`, `rand`, `regex`, `rust_decimal`, `sha2`, `uuid` and, for measuring time, `web-time`. Some need a feature for browsers. Enable it in `crates/wasm`, not in the core: `js` for `jiff` and `uuid`, `wasm_js` for the version of `getrandom` that `rand` uses.

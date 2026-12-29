@@ -13,6 +13,7 @@ const scenarios = {
   freetube: fakeFreeTube(),
   "freetube-open": fakeFreeTube({ isRunning: true }),
   "freetube-interferes": fakeFreeTube({ interferes: true }),
+  "freetube-crashes": fakeFreeTube({ crashes: true }),
   "notifications-blocked": Layer.succeed(Notifications, {
     send: () => Effect.fail(new NotificationsBlocked()),
   }),

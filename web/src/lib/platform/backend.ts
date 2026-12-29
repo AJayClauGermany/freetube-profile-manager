@@ -5,6 +5,10 @@ import type { Change, Profile, ProfilesError, Review, Subscription } from "./web
 
 export type { Change, Profile, ProfilesError, Review, Subscription };
 
+/** Replaces half an emoji, which Rust rejects. Of all text in a change, only names are typed in. */
+export const toWellFormed = (change: Change): Change =>
+  change._tag === "Create" ? { ...change, name: change.name.toWellFormed() } : change;
+
 /** Your own application logic: `app-core`, in Rust. Takes the text of FreeTube's file. */
 export class Backend extends Context.Service<
   Backend,

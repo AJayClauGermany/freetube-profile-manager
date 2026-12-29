@@ -79,3 +79,7 @@ skill-library    skills for agents, to pick from. Inactive until copied
 ```
 
 [AGENTS.md](AGENTS.md) explains how to work on it, and [docs/README.md](docs/README.md) how changes are documented. Versioned releases are prepared but switched off: see [the draft workflow](.github/drafts/release.yml).
+
+---
+
+Made from [a template](https://github.com/AJayClauGermany/rust-tauri-svelte-template), as it was on 2026-12-29. [Its changelog](https://github.com/AJayClauGermany/rust-tauri-svelte-template/blob/main/CHANGELOG.md) says what has been fixed since.

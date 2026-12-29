@@ -1,6 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "FreeTube Profile Manager",
+  "mainBinaryName": "freetube-profile-manager",
   "identifier": "io.github.ajayclaugermany.freetube-profile-manager",
   "build": {
     "beforeDevCommand": "pnpm --filter web dev",
@@ -17,6 +18,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "shortDescription": "Shows which channels are in which FreeTube profiles, and moves them around",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

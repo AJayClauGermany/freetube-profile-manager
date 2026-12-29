@@ -50,7 +50,9 @@ mod tests {
             ("FreeTube.exe", vec![], true),
             ("electron39", vec!["/usr/lib/freetube/app.asar"], true),
             ("electron39", vec!["/usr/lib/signal/app.asar"], false),
+            // This app. Linux only keeps the first 15 characters.
             ("freetube-profile-manager", vec![], false),
+            ("freetube-profil", vec![], false),
             ("vim", vec!["/home/ada/freetube/notes.md"], false),
         ] {
             let is_found = is_freetube(OsStr::new(name), &arguments);
